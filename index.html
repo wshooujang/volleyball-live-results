@@ -29,10 +29,74 @@ header {
   .logo-bar {
     gap:10px;
   }
-}</style></head><body><header>
+}
+
+/* VISITOR STATISTICS */
+
+.visitor-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.visitor-card {
+  background: #102c49;
+  color: white;
+  border-radius: 10px;
+  padding: 18px 10px;
+  text-align: center;
+  border-bottom: 4px solid #e9b949;
+}
+
+.visitor-card b {
+  display: block;
+  font-size: clamp(26px, 4vw, 36px);
+  color: #e9b949;
+  margin: 8px 0;
+}
+
+.visitor-icon {
+  font-size: 25px;
+}
+
+.visitor-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+</style></head><body><header>
 <div id="logoBar" class="logo-bar" hidden></div>
 <h1 id="heading">KEJOHANAN BOLA TAMPAR</h1><div style="font-size:13px;margin-top:8px">created by Wong Shoou Jang, SJKC Kwang Chien Sarikei (PTPS Sarawak)</div><div id="subtitle"></div></header><div id="sync" role="status">Connecting…</div><main>
-<section><h2>03 / Tournament overview</h2><div id="metrics" class="cards"></div></section><section><h2>04 / Match schedule &amp; results</h2><div class="bar no-print"><label>Category / Group<select id="filter" onchange="renderMatches()"><option value="">All groups</option></select></label><button class="secondary" onclick="csvMatches()">Export schedule CSV</button></div><div id="matches" class="scroll"></div></section><section><h2>05 / Group standings</h2><div class="bar no-print"><button onclick="csvStandings()">Export standings CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div><div id="standings"></div></section> <section>   <h2>06 / Final Results</h2>   <div class="bar no-print">     <button onclick="csvFinalResults()">Export Final Results CSV</button>     <button class="secondary" onclick="window.print()">Print / Save PDF</button>   </div>   <div id="finalResults"></div> </section></main><script>
+
+<!-- VISITOR STATISTICS -->
+
+<section id="visitorStatistics" class="no-print">
+
+  <h2>VISITOR STATISTICS</h2>
+
+  <div class="visitor-cards">
+
+    <div class="visitor-card">
+      <div class="visitor-icon">👁</div>
+      <b id="tournamentViews">—</b>
+      <div class="visitor-label">
+        Tournament Views
+      </div>
+    </div>
+
+    <div class="visitor-card">
+      <div class="visitor-icon">📊</div>
+      <b id="totalViews">—</b>
+      <div class="visitor-label">
+        Total Views
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- END VISITOR STATISTICS -->
+ <section><h2>03 / Tournament overview</h2><div id="metrics" class="cards"></div></section><section><h2>04 / Match schedule &amp; results</h2><div class="bar no-print"><label>Category / Group<select id="filter" onchange="renderMatches()"><option value="">All groups</option></select></label><button class="secondary" onclick="csvMatches()">Export schedule CSV</button></div><div id="matches" class="scroll"></div></section><section><h2>05 / Group standings</h2><div class="bar no-print"><button onclick="csvStandings()">Export standings CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div><div id="standings"></div></section> <section>   <h2>06 / Final Results</h2>   <div class="bar no-print">     <button onclick="csvFinalResults()">Export Final Results CSV</button>     <button class="secondary" onclick="window.print()">Print / Save PDF</button>   </div>   <div id="finalResults"></div> </section></main><script>
 const API_URL='https://script.google.com/macros/s/AKfycbzgPy8pa9hEPhvJzRg8cTGO-IQu5Q8oemGrwJVl9kxx-_IjP4ynqiBFmmx0vL2esrRnnA/exec?api=1';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fresh=()=>({title:'KEJOHANAN BOLA TAMPAR',date:'',priority:'wins',format:3,points:[3,2,1,0],teams:[],matches:[]});let db=fresh();function group(t){return t?t.cat+' / '+t.grp:'—'}function groups(){return [...new Set(db.teams.map(group))].sort()}function get(id){return db.teams.find(t=>t.id===id)}function name(id){return get(id)?.name||'?'}function target(m){return Number(m.format)===5?3:2}function result(m){let a=0,b=0,pa=0,pb=0;for(let [x,y] of m.sets){if(x>y)a++;else b++;pa+=x;pb+=y}return {a,b,pa,pb,done:a===target(m)||b===target(m)}}function status(m,r){return r.done?'Completed':m.sets.length?'In progress':'Pending'}function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}function renderMatches(){let f=$('filter').value;let ms=db.matches.filter(m=>!f||group(get(m.a))===f||group(get(m.b))===f);$('matches').innerHTML=table(['No.','Date / Time','Court','Stage / Group','Team A','Format','Sets','Team B','Set scores','Status'],ms.map(m=>{let r=result(m);return [db.matches.indexOf(m)+1,(m.date||'')+' '+(m.time||''),m.court,m.stage+' · '+group(get(m.a)),name(m.a),'BO'+(m.format||3),m.sets.length?r.a+' – '+r.b:'—',name(m.b),m.sets.map(s=>s.join(':')).join(', '),status(m,r)]}))}
 const ratio=(a,b)=>b?a/b:a?Infinity:0,fmt=x=>x===Infinity?'∞':x.toFixed(3);function standings(g){let rows=db.teams.filter(t=>group(t)===g).map(t=>({...t,p:0,w:0,l:0,pts:0,sw:0,sl:0,pf:0,pa:0}));for(let m of db.matches){let r=result(m);if(m.stage!=='Group'||!r.done)continue;for(let t of rows){if(t.id!==m.a&&t.id!==m.b)continue;let a=t.id===m.a,x=a?r.a:r.b,y=a?r.b:r.a;t.p++;t.sw+=x;t.sl+=y;t.pf+=a?r.pa:r.pb;t.pa+=a?r.pb:r.pa;if(x>y){t.w++;t.pts+=db.points[y===target(m)-1?1:0]}else{t.l++;t.pts+=db.points[x===target(m)-1?2:3]}}}for(let t of rows){t.sr=ratio(t.sw,t.sl);t.pr=ratio(t.pf,t.pa)}let cmp=(a,b)=>(db.priority==='wins'?b.w-a.w||b.pts-a.pts:b.pts-a.pts||b.w-a.w)||(a.sr===b.sr?0:b.sr-a.sr)||(a.pr===b.pr?0:b.pr-a.pr);rows.sort(cmp);rows.forEach((t,i)=>{t.rank=i&&cmp(rows[i-1],t)===0?rows[i-1].rank:i+1});return rows}const sh=['Rank','Team','Code','Total','Won','Lost','Pts','Set W','Set L','Set Ratio','Point W','Point L','Point Ratio'];function sr(t){return [t.rank,t.name,t.code,t.p,t.w,t.l,t.pts,t.sw,t.sl,fmt(t.sr),t.pf,t.pa,fmt(t.pr)]}function renderStandings(){$('standings').innerHTML=groups().map(g=>'<h3>'+esc(g)+'</h3><div class="scroll">'+table(sh,standings(g).map(sr))+'</div>').join('')||'<p>No teams registered.</p>'}
@@ -198,4 +262,88 @@ function csvFinalResults() {
   ]);
 }
 
-</script></body></html>
+// VISITOR STATISTICS API
+
+const VISITOR_API_URL = API_URL.replace(
+  '?api=1', '?visitors=1'
+);
+
+let visitorPending = false;
+let visitorCounted = false;
+
+async function loadVisitorStats(count = false) {
+
+  if (visitorPending) return;
+
+  visitorPending = true;
+
+  const shouldCount = count && !visitorCounted;
+
+  if (shouldCount) visitorCounted = true;
+
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+    () => controller.abort(), 20000
+  );
+
+  try {
+
+    const url = VISITOR_API_URL +
+      (shouldCount ? '&count=1' : '') +
+      '&_=' + Date.now();
+
+    const response = await fetch(url, {
+      credentials: 'omit',
+      redirect: 'follow',
+      cache: 'no-store',
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw Error('Visitor connection failed');
+    }
+
+    const v = await response.json();
+
+    if (
+      !Number.isFinite(v.tournamentViews) ||
+      !Number.isFinite(v.totalViews)
+    ) {
+      throw Error('Invalid visitor data');
+    }
+
+    document.getElementById(
+      'tournamentViews'
+    ).textContent =
+      v.tournamentViews.toLocaleString('en-US');
+
+    document.getElementById(
+      'totalViews'
+    ).textContent =
+      v.totalViews.toLocaleString('en-US');
+
+  } catch (e) {
+
+    console.warn('Visitor statistics failed', e);
+
+  } finally {
+
+    clearTimeout(timer);
+
+    visitorPending = false;
+
+  }
+
+}
+
+// Count once when opening the page
+
+loadVisitorStats(true);
+
+// Update displayed numbers every 30 seconds
+// without increasing the visitor count
+
+setInterval(() => loadVisitorStats(false), 30000);
+
+ </script></body></html>
