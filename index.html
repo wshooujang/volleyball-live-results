@@ -198,6 +198,139 @@ header {
 }
 
 /* END SIMPLE GROUP STANDINGS DESIGN */
+  /* PREMIUM FINAL RESULTS DESIGN */
+
+#finalResults h3.final-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+  margin: 26px 0 0;
+  padding: 8px;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 3px solid #e9b949;
+  background-color: #102c49;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 65 Q200 -20 400 40 T800 45 T1200 35' fill='none' stroke='%230b78bf' stroke-width='12' opacity='.55'/%3E%3Cpath d='M0 85 Q200 0 400 60 T800 65 T1200 55' fill='none' stroke='%230b78bf' stroke-width='8' opacity='.35'/%3E%3C/svg%3E"),
+    linear-gradient(110deg,#071e40,#07549a,#102c49);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+#finalResults .final-banner > span:first-child {
+  display: inline-block;
+  background: linear-gradient(120deg,#d9a52c,#fff0a3,#e9b949);
+  color: #102c49;
+  font-size: 22px;
+  font-weight: 900;
+  padding: 12px 48px 12px 24px;
+  clip-path: polygon(0 0,100% 0,88% 100%,0 100%);
+}
+
+#finalResults .final-sport {
+  flex: 0 0 auto;
+  font-size: 58px;
+  line-height: 1;
+  margin-right: 18px;
+  filter: drop-shadow(0 4px 6px #0005);
+}
+
+#finalResults .scroll {
+  border-radius: 0 0 12px 12px;
+  border-bottom: 5px solid #e9b949;
+  overflow-x: auto;
+  box-shadow: 0 4px 12px rgba(16,44,73,0.12);
+  margin-bottom: 26px;
+}
+
+#finalResults table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+#finalResults th {
+  background: #07356b;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 16px 12px;
+  border-bottom: 3px solid #e9b949;
+}
+
+#finalResults td {
+  padding: 16px 12px;
+  font-size: 16px;
+  border: 1px solid #dce4ed;
+  color: #102c49;
+}
+
+#finalResults th:nth-child(1),
+#finalResults td:nth-child(1),
+#finalResults th:nth-child(3),
+#finalResults td:nth-child(3) {
+  text-align: center;
+}
+
+#finalResults td:first-child {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+#finalResults .rank-1 td {
+  background: #fff2cc;
+  font-weight: 800;
+}
+
+#finalResults .rank-2 td {
+  background: #e8edf2;
+  font-weight: 800;
+}
+
+#finalResults .rank-3 td {
+  background: #f4e1cc;
+  font-weight: 800;
+}
+
+#finalResults .rank-4 td {
+  background: #ffffff;
+}
+
+@media (max-width: 650px) {
+  #finalResults h3.final-banner {
+    min-height: 60px;
+  }
+
+  #finalResults .final-banner > span:first-child {
+    font-size: 16px;
+    padding: 10px 30px 10px 12px;
+  }
+
+  #finalResults .final-sport {
+    font-size: 38px;
+    margin-right: 4px;
+  }
+
+  #finalResults th,
+  #finalResults td {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+
+  #finalResults td:first-child {
+    font-size: 16px;
+  }
+}
+
+@media print {
+  #finalResults {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* END PREMIUM FINAL RESULTS DESIGN */
 </style></head><body><header>
 <div id="logoBar" class="logo-bar" hidden></div>
 <h1 id="heading">KEJOHANAN BOLA TAMPAR</h1><div style="font-size:13px;margin-top:8px">created by Wong Shoou Jang, SJKC Kwang Chien Sarikei (PTPS Sarawak)</div><div id="subtitle"></div></header><div id="sync" role="status">Connecting…</div><main>
@@ -441,18 +574,45 @@ function renderTeamGrouping() {
 }
 function renderFinalResults() {
   renderTeamGrouping();
+
   const box = $('finalResults');
 
   box.innerHTML = finalCategories().map(cat =>
-    '<h3>' + esc(cat) + '</h3>' +
+    '<h3 class="final-banner">' +
+      '<span>' + esc(cat) + '</span>' +
+      '<span class="final-sport">🏐</span>' +
+    '</h3>' +
+
     '<div class="scroll"><table>' +
-    '<tr><th>Rank</th><th>Achievement</th><th>Team</th></tr>' +
-    finalRanking(cat).map(r =>
-      '<tr><td><b>' + r[0] + '</b></td>' +
-      '<td>' + esc(r[1]) + '</td>' +
-      '<td><b>' + esc(r[2]) + '</b></td></tr>'
-    ).join('') +
+
+    '<tr><th>Rank</th><th>Team</th>' +
+    '<th>Code</th><th>Achievement</th></tr>' +
+
+    finalRanking(cat).map(r => {
+      const rank = Number(r[0]);
+
+      const team = db.teams.find(t =>
+        t.cat === cat && t.name === r[2]
+      );
+
+      const code = team ? team.code || '' : '';
+
+      const medal =
+        rank === 1 ? '🥇 1' :
+        rank === 2 ? '🥈 2' :
+        rank === 3 ? '🥉 3' : esc(r[0]);
+
+      return '<tr class="rank-' + rank + '">' +
+        '<td><b>' + medal + '</b></td>' +
+        '<td><b>' + esc(r[2]) + '</b></td>' +
+        '<td>' + esc(code) + '</td>' +
+        '<td>' + esc(r[1]) + '</td>' +
+        '</tr>';
+
+    }).join('') +
+
     '</table></div>'
+
   ).join('') || '<p>No teams registered.</p>';
 }
 
