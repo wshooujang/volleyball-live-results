@@ -365,11 +365,7 @@ header {
 </section>
 
 <!-- END VISITOR STATISTICS -->
- <section><h2>03 / Tournament overview</h2><div id="metrics" class="cards"></div></section><!-- TEAM GROUPING -->
-<section>
-  <h2>TEAM GROUPING</h2>
-  <div id="teamGrouping"></div>
-</section>
+ <section><h2>03 / Tournament overview</h2><div id="metrics" class="cards"></div></section>
 
 <section><h2>04 / Match schedule &amp; results</h2><div class="bar no-print"><label>Category / Group<select id="filter" onchange="renderMatches()"><option value="">All groups</option></select></label><button class="secondary" onclick="csvMatches()">Export schedule CSV</button></div><div id="matches" class="scroll"></div></section><section><h2>05 / Group standings</h2><div class="bar no-print"><button onclick="csvStandings()">Export standings CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div><div id="standings"></div></section> <section>   <h2>06 / Final Results</h2>   <div class="bar no-print">     <button onclick="csvFinalResults()">Export Final Results CSV</button>     <button class="secondary" onclick="window.print()">Print / Save PDF</button>   </div>   <div id="finalResults"></div> </section></main><script>
 const API_URL='https://script.google.com/macros/s/AKfycbzgPy8pa9hEPhvJzRg8cTGO-IQu5Q8oemGrwJVl9kxx-_IjP4ynqiBFmmx0vL2esrRnnA/exec?api=1';
