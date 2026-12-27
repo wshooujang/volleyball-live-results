@@ -573,6 +573,7 @@ function renderTeamGrouping() {
 
   '<p>No teams registered.</p>';
 }
+
 function renderFinalResults() {
   renderTeamGrouping();
 
@@ -587,16 +588,10 @@ function renderFinalResults() {
     '<div class="scroll"><table>' +
 
     '<tr><th>Rank</th><th>Team</th>' +
-    '<th>Code</th><th>Achievement</th></tr>' +
+    '<th>Achievement</th></tr>' +
 
     finalRanking(cat).map(r => {
       const rank = Number(r[0]);
-
-      const team = db.teams.find(t =>
-        t.cat === cat && t.name === r[2]
-      );
-
-      const code = team ? team.code || '' : '';
 
       const medal =
         rank === 1 ? '🥇 1' :
@@ -606,7 +601,6 @@ function renderFinalResults() {
       return '<tr class="rank-' + rank + '">' +
         '<td><b>' + medal + '</b></td>' +
         '<td><b>' + esc(r[2]) + '</b></td>' +
-        '<td>' + esc(code) + '</td>' +
         '<td>' + esc(r[1]) + '</td>' +
         '</tr>';
 
